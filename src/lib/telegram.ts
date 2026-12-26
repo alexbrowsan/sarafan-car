@@ -1,15 +1,11 @@
-const TIFFANY = "#81D8D0";
-
 export function bootTelegram() {
   const tg = window.Telegram?.WebApp;
   if (!tg) return;
   tg.ready();
   tg.expand();
   tg.disableVerticalSwipes?.();
-  tg.setHeaderColor(TIFFANY);
-  tg.setBackgroundColor(TIFFANY);
-  tg.setBottomBarColor?.(TIFFANY);
-  tg.requestFullscreen?.();
+  tg.setHeaderColor("#81D8D0");
+  tg.setBackgroundColor("#81D8D0");
 }
 
 export function telegramUser() {

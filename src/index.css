@@ -52,10 +52,8 @@ h2,
 
 .page {
   min-height: 100dvh;
-  min-height: var(--tg-viewport-stable-height, 100dvh);
   background: var(--color-tiffany);
   padding: 12px;
-  padding-bottom: calc(12px + var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
 .sheet {
