@@ -1,5 +1,5 @@
-const { createLead, reportFailure } = require("./_lib/create-lead.cjs");
-const { readBody, send } = require("./_lib/http.cjs");
+const { createLead, reportFailure } = require("./_lib/create-lead.js");
+const { readBody, send } = require("./_lib/http.js");
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {

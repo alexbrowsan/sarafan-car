@@ -1,6 +1,6 @@
-const { errorCard } = require("./_lib/card.cjs");
-const { notifyManagers } = require("./_lib/notify.cjs");
-const { send } = require("./_lib/http.cjs");
+const { errorCard } = require("./_lib/card.js");
+const { notifyManagers } = require("./_lib/notify.js");
+const { send } = require("./_lib/http.js");
 
 module.exports = async function handler(req, res) {
   try {

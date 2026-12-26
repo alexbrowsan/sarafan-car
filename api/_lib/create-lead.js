@@ -1,7 +1,7 @@
 const { createClient } = require("@supabase/supabase-js");
-const { errorCard, leadCard } = require("./card.cjs");
-const { notifyManagers } = require("./notify.cjs");
-const { userFromInitData } = require("./verify-init-data.cjs");
+const { errorCard, leadCard } = require("./card.js");
+const { notifyManagers } = require("./notify.js");
+const { userFromInitData } = require("./verify-init-data.js");
 
 const KINDS = ["calc_tks", "calc_markup", "question", "engine", "age"];
 
