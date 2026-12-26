@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "etc": "Решение Совета ЕЭК №107 от 20.12.2017, прил. 2, табл. 2, п.3",
+    "fee": "ПП РФ №1637 от 28.11.2024 (ред. №1638), ставки с 01.01.2026",
+    "util_pref": "ПП РФ №1291, льгота физлица: 0,17 / 0,26 при базе 20 000"
+  },
+  "etc_ice": {
+    "up_to_3y": [
+      { "max_eur": 8500, "pct": 54, "min_eur_per_cc": 2.5 },
+      { "max_eur": 16700, "pct": 48, "min_eur_per_cc": 3.5 },
+      { "max_eur": 42300, "pct": 48, "min_eur_per_cc": 5.5 },
+      { "max_eur": 84500, "pct": 48, "min_eur_per_cc": 7.5 },
+      { "max_eur": 169000, "pct": 48, "min_eur_per_cc": 15 },
+      { "max_eur": null, "pct": 48, "min_eur_per_cc": 20 }
+    ],
+    "y3_to_5": [
+      { "max_cc": 1000, "eur_per_cc": 1.5 },
+      { "max_cc": 1500, "eur_per_cc": 1.7 },
+      { "max_cc": 1800, "eur_per_cc": 2.5 },
+      { "max_cc": 2300, "eur_per_cc": 2.7 },
+      { "max_cc": 3000, "eur_per_cc": 3.0 },
+      { "max_cc": null, "eur_per_cc": 3.6 }
+    ]
+  },
+  "customs_fee_rub": [
+    { "max_rub": 200000, "fee": 1231 },
+    { "max_rub": 450000, "fee": 2462 },
+    { "max_rub": 1200000, "fee": 4924 },
+    { "max_rub": 2700000, "fee": 13541 },
+    { "max_rub": 4200000, "fee": 18465 },
+    { "max_rub": 5500000, "fee": 21344 },
+    { "max_rub": 10000000, "fee": 49240 },
+    { "max_rub": null, "fee": 73860 }
+  ],
+  "util": {
+    "base_m1": 20000,
+    "preferential": {
+      "max_hp": 160,
+      "max_kw": 117.68,
+      "max_cc": 3000,
+      "coef_up_to_3y": 0.17,
+      "coef_over_3y": 0.26
+    }
+  },
+  "company": {
+    "tks_rub": 100000,
+    "usd_extra": 1200,
+    "other_city_rub": 200000,
+    "markup_pct": 0.25,
+    "markup_rub": 300000
+  },
+  "hp_to_kw": 0.7355
+}
