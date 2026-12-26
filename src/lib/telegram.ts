@@ -17,3 +17,7 @@ export function telegramUser() {
     name: [u.first_name, u.last_name].filter(Boolean).join(" "),
   };
 }
+
+export function telegramInitData() {
+  return window.Telegram?.WebApp?.initData ?? "";
+}

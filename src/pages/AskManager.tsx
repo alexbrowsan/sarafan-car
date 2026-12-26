@@ -3,8 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { Consent } from "../components/Consent";
 import { LogoMark, Wordmark } from "../components/LogoMark";
 import { Screen } from "../components/Screen";
+import { parseAmount } from "../lib/format";
+import { LEAD_FAIL, sendLead } from "../lib/leads";
 import { loadAskReason, loadForm } from "../lib/session";
-import { telegramUser } from "../lib/telegram";
 
 export function AskManagerPage() {
   const nav = useNavigate();
@@ -12,6 +13,8 @@ export function AskManagerPage() {
   const [question, setQuestion] = useState("");
   const [phone, setPhone] = useState("");
   const [pd, setPd] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   const hint =
     reason === "engine"
@@ -20,16 +23,37 @@ export function AskManagerPage() {
         ? "Авто старше 5 лет пока считаем вручную. Напишите данные — менеджер ответит."
         : "Напишите вопрос — менеджер ответит в ближайшее время. Офис в Южной Корее, поэтому время ответа может отличаться.";
 
-  function send() {
-    if (!pd || !question.trim()) return;
-    console.log("LEAD", {
-      type: reason,
-      question,
-      phone,
-      form: loadForm(),
-      telegram: telegramUser(),
-    });
-    nav("/success");
+  async function send() {
+    if (!pd || !question.trim() || busy) return;
+    setBusy(true);
+    setError("");
+    const form = loadForm();
+    const price = parseAmount(form.price);
+    const cc = parseAmount(form.cc);
+    const power = Number(form.power);
+    try {
+      await sendLead({
+        kind: reason,
+        phone,
+        question,
+        city: form.city,
+        firstCar: form.firstCar,
+        currency: form.currency,
+        price: price > 0 ? price : undefined,
+        year: form.year ? Number(form.year) : undefined,
+        month: form.month ? Number(form.month) : undefined,
+        cc: cc > 0 ? cc : undefined,
+        power: power > 0 ? power : undefined,
+        powerUnit: form.powerUnit,
+        engine: form.engine,
+        payload: { form, reason },
+      });
+      nav("/success");
+    } catch {
+      setError(LEAD_FAIL);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -55,8 +79,13 @@ export function AskManagerPage() {
       />
       <p className="text-[12px] text-[#8A9098] mt-1 mb-3">Необязательно</p>
       <Consent checked={pd} onChange={setPd} />
-      <button className="btn-primary mt-4" disabled={!pd || !question.trim()} onClick={send}>
-        Отправить
+      {error && <p className="text-[#c0392b] text-sm mt-3 mb-0">{error}</p>}
+      <button
+        className="btn-primary mt-4"
+        disabled={!pd || !question.trim() || busy}
+        onClick={() => void send()}
+      >
+        {busy ? "Отправляем…" : "Отправить"}
       </button>
     </Screen>
   );

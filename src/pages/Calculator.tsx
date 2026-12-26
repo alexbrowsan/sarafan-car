@@ -7,6 +7,7 @@ import { Consent } from "../components/Consent";
 import { Screen } from "../components/Screen";
 import { calc, type City, type Currency, type Engine, type PowerUnit } from "../lib/calc";
 import { loadRates, prefetchRates } from "../lib/cbr";
+import { LEAD_FAIL } from "../lib/leads";
 import { formatAmountInput, parseAmount } from "../lib/format";
 import { loadForm, saveAskReason, saveForm, saveResult, type FormDraft } from "../lib/session";
 
@@ -101,8 +102,8 @@ export function CalculatorPage() {
         result,
       });
       nav("/result");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "не получилось посчитать");
+    } catch {
+      setError(LEAD_FAIL);
     } finally {
       setBusy(false);
     }

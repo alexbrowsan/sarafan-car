@@ -3,8 +3,8 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { Consent } from "../components/Consent";
 import { Screen } from "../components/Screen";
 import { money } from "../lib/format";
+import { LEAD_FAIL, sendLead } from "../lib/leads";
 import { loadResult } from "../lib/session";
-import { telegramUser } from "../lib/telegram";
 
 function Row({
   label,
@@ -39,22 +39,40 @@ export function ResultPage() {
   const [question, setQuestion] = useState("");
   const [phone, setPhone] = useState("");
   const [pd, setPd] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   if (!data) return <Navigate to="/calc" replace />;
   const { result, input } = data;
 
-  function send() {
-    if (!pd) return;
-    console.log("LEAD", {
-      type: "calc",
-      scheme: result.scheme,
-      input,
-      result,
-      question,
-      phone,
-      telegram: telegramUser(),
-    });
-    nav("/success");
+  async function send() {
+    if (!pd || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await sendLead({
+        kind: result.scheme === "tks" ? "calc_tks" : "calc_markup",
+        phone,
+        question,
+        city: input.city,
+        firstCar: input.firstCar,
+        currency: input.currency,
+        price: input.price,
+        year: input.year,
+        month: input.month,
+        cc: input.cc,
+        power: input.power,
+        powerUnit: input.powerUnit,
+        engine: input.engine,
+        totalRub: result.total,
+        payload: { input, result },
+      });
+      nav("/success");
+    } catch {
+      setError(LEAD_FAIL);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -116,8 +134,9 @@ export function ResultPage() {
         />
         <p className="text-[12px] text-[#8A9098] mt-1 mb-3">Необязательно</p>
         <Consent checked={pd} onChange={setPd} />
-        <button className="btn-primary mt-4" disabled={!pd} onClick={send}>
-          Отправить менеджеру
+        {error && <p className="text-[#c0392b] text-sm mt-3 mb-0">{error}</p>}
+        <button className="btn-primary mt-4" disabled={!pd || busy} onClick={() => void send()}>
+          {busy ? "Отправляем…" : "Отправить менеджеру"}
         </button>
       </div>
     </Screen>

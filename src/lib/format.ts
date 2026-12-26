@@ -1,8 +1,8 @@
 export function money(n: number): string {
   return (
     new Intl.NumberFormat("ru-RU", {
-      maximumFractionDigits: n % 1 === 0 ? 0 : 2,
-    }).format(n) + " ₽"
+      maximumFractionDigits: 0,
+    }).format(Math.round(n)) + " ₽"
   );
 }
 

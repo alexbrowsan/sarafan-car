@@ -1,12 +1,5 @@
 import type { Rates } from "./calc";
 
-const FALLBACK: Rates = {
-  KRW: 0.0616562,
-  USD: 82.0458,
-  EUR: 87.6085,
-  RUB: 1,
-};
-
 const CACHE_KEY = "sarafan-cbr";
 
 type Packed = { rates: Rates; live: boolean };
@@ -57,7 +50,7 @@ async function fetchLive(): Promise<Packed> {
 }
 
 export function prefetchRates() {
-  void loadRates();
+  void loadRates().catch(() => {});
 }
 
 export async function loadRates(): Promise<Packed> {
@@ -70,11 +63,6 @@ export async function loadRates(): Promise<Packed> {
   if (inflight) return inflight;
   inflight = fetchLive()
     .then((pack) => {
-      save(pack);
-      return pack;
-    })
-    .catch(() => {
-      const pack = { rates: FALLBACK, live: false };
       save(pack);
       return pack;
     })
