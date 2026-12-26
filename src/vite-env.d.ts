@@ -6,6 +6,7 @@ interface TelegramWebApp {
   disableVerticalSwipes?: () => void;
   setHeaderColor: (color: string) => void;
   setBackgroundColor: (color: string) => void;
+  setBottomBarColor?: (color: string) => void;
   initData?: string;
   initDataUnsafe?: {
     user?: { id: number; username?: string; first_name?: string; last_name?: string };

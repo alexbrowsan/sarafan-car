@@ -6,6 +6,7 @@ export function bootTelegram() {
   tg.disableVerticalSwipes?.();
   tg.setHeaderColor("#81D8D0");
   tg.setBackgroundColor("#81D8D0");
+  tg.setBottomBarColor?.("#81D8D0");
 }
 
 export function telegramUser() {
