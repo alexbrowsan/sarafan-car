@@ -1,4 +1,4 @@
-export async function notifyManagers(text: string): Promise<void> {
+async function notifyManagers(text) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chat = process.env.MANAGER_CHAT_ID;
   if (!token || !chat) return;
@@ -12,3 +12,5 @@ export async function notifyManagers(text: string): Promise<void> {
     throw new Error(`telegram ${res.status}: ${err}`);
   }
 }
+
+module.exports = { notifyManagers };

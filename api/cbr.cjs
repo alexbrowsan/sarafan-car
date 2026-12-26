@@ -1,19 +1,18 @@
-import { errorCard } from "./_lib/card";
-import { notifyManagers } from "./_lib/notify";
+const { errorCard } = require("./_lib/card.cjs");
+const { notifyManagers } = require("./_lib/notify.cjs");
+const { send } = require("./_lib/http.cjs");
 
-export async function GET() {
+module.exports = async function handler(req, res) {
   try {
+    if (req.method !== "GET") return send(res, 405, "method");
     const r = await fetch("https://www.cbr.ru/scripts/XML_daily.asp", {
       signal: AbortSignal.timeout(2500),
     });
     if (!r.ok) throw new Error(String(r.status));
     const xml = await r.text();
-    return new Response(xml, {
-      status: 200,
-      headers: {
-        "content-type": "application/xml; charset=utf-8",
-        "cache-control": "public, max-age=300",
-      },
+    return send(res, 200, xml, {
+      "content-type": "application/xml; charset=utf-8",
+      "cache-control": "public, max-age=300",
     });
   } catch (e) {
     try {
@@ -28,6 +27,6 @@ export async function GET() {
     } catch {
       /* ignore */
     }
-    return new Response("cbr", { status: 502 });
+    return send(res, 502, "cbr");
   }
-}
+};

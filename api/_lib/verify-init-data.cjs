@@ -1,24 +1,17 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+const { createHmac, timingSafeEqual } = require("node:crypto");
 
-export type TgUser = {
-  id: number;
-  username?: string;
-  first_name?: string;
-  last_name?: string;
-};
-
-function parseUser(initData: string): TgUser | null {
+function parseUser(initData) {
   const raw = new URLSearchParams(initData).get("user");
   if (!raw) return null;
   try {
-    const u = JSON.parse(raw) as TgUser;
+    const u = JSON.parse(raw);
     return typeof u.id === "number" ? u : null;
   } catch {
     return null;
   }
 }
 
-function validHash(initData: string, botToken: string): boolean {
+function validHash(initData, botToken) {
   const params = new URLSearchParams(initData);
   const hash = params.get("hash");
   if (!hash) return false;
@@ -34,8 +27,10 @@ function validHash(initData: string, botToken: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-export function userFromInitData(initData: string, botToken: string | undefined): TgUser | null {
+function userFromInitData(initData, botToken) {
   if (!initData) return null;
   if (botToken && !validHash(initData, botToken)) return null;
   return parseUser(initData);
 }
+
+module.exports = { userFromInitData };

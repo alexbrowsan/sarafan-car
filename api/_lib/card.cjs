@@ -1,34 +1,11 @@
-export type LeadKind = "calc_tks" | "calc_markup" | "question" | "engine" | "age";
-
-export type LeadRow = {
-  kind: LeadKind;
-  tg_id: number | null;
-  tg_name: string | null;
-  tg_username: string | null;
-  phone: string | null;
-  question: string | null;
-  city: string | null;
-  first_car: boolean | null;
-  currency: string | null;
-  price: number | null;
-  year: number | null;
-  month: number | null;
-  cc: number | null;
-  power: number | null;
-  power_unit: string | null;
-  engine: string | null;
-  total_rub: number | null;
-  payload: Record<string, unknown>;
-};
-
-function rub(n: unknown): string {
+function rub(n) {
   if (typeof n !== "number" || !Number.isFinite(n)) return "—";
   return (
     new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(Math.round(n)) + " ₽"
   );
 }
 
-function kindTitle(kind: LeadKind): string {
+function kindTitle(kind) {
   if (kind === "calc_tks") return "расчёт до 160 л.с.";
   if (kind === "calc_markup") return "расчёт свыше 160 л.с.";
   if (kind === "engine") return "нестандарт / электро / гибрид";
@@ -36,28 +13,28 @@ function kindTitle(kind: LeadKind): string {
   return "вопрос";
 }
 
-function cityLabel(city: string | null): string {
+function cityLabel(city) {
   if (city === "vladivostok") return "Владивосток";
   if (city === "other") return "Другой город";
   return city || "—";
 }
 
-function engineLabel(engine: string | null): string {
+function engineLabel(engine) {
   if (engine === "petrol") return "бензин";
   if (engine === "diesel") return "дизель";
   if (engine === "other") return "другое";
   return engine || "—";
 }
 
-function powerLabel(row: LeadRow): string {
+function powerLabel(row) {
   if (row.power == null) return "—";
   const unit = row.power_unit === "kw" ? "кВт" : "л.с.";
   return `${row.power} ${unit}`;
 }
 
-export function leadCard(row: LeadRow): string {
-  const p = row.payload;
-  const result = (p.result ?? {}) as Record<string, unknown>;
+function leadCard(row) {
+  const p = row.payload || {};
+  const result = p.result && typeof p.result === "object" ? p.result : {};
   const lines = [
     `Заявка: ${kindTitle(row.kind)}`,
     `Имя: ${row.tg_name || "—"}`,
@@ -102,18 +79,13 @@ export function leadCard(row: LeadRow): string {
   }
 
   lines.push(
-    `Вопрос клиента: ${row.question?.trim() || "—"}`,
+    `Вопрос клиента: ${row.question && String(row.question).trim() ? row.question.trim() : "—"}`,
     `Время (MSK): ${new Date().toLocaleString("ru-RU", { timeZone: "Europe/Moscow" })}`,
   );
   return lines.join("\n");
 }
 
-export function errorCard(opts: {
-  what: string;
-  who: string;
-  wanted: string;
-  text: string;
-}): string {
+function errorCard(opts) {
   return [
     "ОШИБКА",
     `Что упало: ${opts.what}`,
@@ -122,3 +94,5 @@ export function errorCard(opts: {
     `Текст ошибки: ${opts.text}`,
   ].join("\n");
 }
+
+module.exports = { leadCard, errorCard };
