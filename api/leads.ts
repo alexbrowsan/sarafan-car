@@ -1,34 +1,15 @@
-import type { IncomingMessage, ServerResponse } from "node:http";
 import { createLead, reportFailure, type LeadRequest } from "./_lib/create-lead";
 
-function readBody(req: IncomingMessage): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const chunks: Buffer[] = [];
-    req.on("data", (c) => chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c)));
-    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
-    req.on("error", reject);
-  });
-}
-
-export default async function handler(req: IncomingMessage, res: ServerResponse) {
-  res.setHeader("content-type", "application/json; charset=utf-8");
-  if (req.method !== "POST") {
-    res.statusCode = 405;
-    res.end(JSON.stringify({ error: "method" }));
-    return;
-  }
+export async function POST(request: Request) {
   let body: LeadRequest = {};
   try {
-    body = JSON.parse(await readBody(req)) as LeadRequest;
+    body = (await request.json()) as LeadRequest;
   } catch {
-    res.statusCode = 400;
-    res.end(JSON.stringify({ error: "json" }));
-    return;
+    return Response.json({ error: "json" }, { status: 400 });
   }
   try {
     const { id } = await createLead(body);
-    res.statusCode = 200;
-    res.end(JSON.stringify({ ok: true, id }));
+    return Response.json({ ok: true, id });
   } catch (e) {
     const err = e as Error & { status?: number };
     const status = err.status === 401 ? 401 : 500;
@@ -39,7 +20,6 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         text: err.message || String(e),
       });
     }
-    res.statusCode = status;
-    res.end(JSON.stringify({ error: err.message || "fail" }));
+    return Response.json({ error: err.message || "fail" }, { status });
   }
 }
